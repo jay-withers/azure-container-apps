@@ -325,3 +325,11 @@ is the single source of truth for every jay-withers repo — and whose
 The hazard there is the apply, not the rename: applying a required check that
 nothing reports leaves every PR *pending* rather than failing it. Check the
 contexts against `gh pr checks` output *before* applying.
+
+## Decisions not to re-litigate
+
+Changes considered and declined, one line each: what, why not, and what
+would change the answer. Reviews read this first, so they don't propose
+them again.
+
+- None yet.
