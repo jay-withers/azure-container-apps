@@ -3,7 +3,8 @@
 # Logs Ingestion API: a POST to the data collection endpoint, naming this rule
 # and a stream. Nothing here bills while
 # idle — the endpoint and rule are free, and the rows count against the same
-# workspace cap as everything else, at a few hundred bytes each.
+# workspace cap as everything else, at a few hundred bytes each (about 3 MB a
+# day in all, nearly all of it the vulnerability snapshot).
 #
 # Who may send is decided by `Monitoring Metrics Publisher` on the rule. That is
 # a role assignment, which no pipeline identity is allowed to create, so it is
@@ -27,8 +28,9 @@ resource "azapi_resource" "event_table" {
       }
       # 90 days, past the workspace's free 30, so observability's longest
       # range (90 days) has data all the way back. The tables take a few
-      # hundred small rows a day, so retention past the free 31 days costs
-      # pennies a month. Only these tables: the platform's own logs stay at
+      # hundred small rows a day, plus Vulnerabilities_CL's daily snapshot
+      # (about 3 MB), so retention past the free 31 days costs pennies a
+      # month. Only these tables: the platform's own logs stay at
       # the workspace's 30.
       retentionInDays = local.event_table_retention_days
     }

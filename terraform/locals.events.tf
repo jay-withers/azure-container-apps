@@ -70,10 +70,11 @@ locals {
     # checkov skip on the default branch. Readers take the rows of the
     # newest run (one RunUrl for the whole estate) that has its
     # `run-complete` row, so a repo archived since drops out and a run that
-    # failed partway is never shown as current. A repo
-    # with nothing to report still gets one `none` row, so "clean" can be
-    # told from "not read". At a few hundred bytes a row, even a thousand
-    # open alerts is well under 1 MB a day against the 0.15 GB cap.
+    # failed partway is never shown as current. A repo with nothing to
+    # report still gets one `none` row, so "clean" can be told from "not
+    # read". The biggest table by far: the first run (2026-12-02) posted
+    # about 6,100 rows, roughly 3 MB, so about 2% of the 0.15 GB daily cap
+    # and under 0.3 GB held at 90 days' retention.
     Vulnerabilities_CL = [
       { name = "TimeGenerated", type = "datetime" },
       { name = "Repo", type = "string" },
