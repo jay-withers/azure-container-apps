@@ -67,9 +67,10 @@ locals {
     # Open security findings per repo, written daily by observability's
     # schedule-vulnerabilities as a full snapshot of the estate: every open
     # code-scanning alert (Trivy, CodeQL) and Dependabot alert, and every
-    # checkov skip on the default branch. Readers take the latest run's rows
-    # (one RunUrl for the whole estate), so a repo archived since drops out;
-    # the run's OpsEvents_CL `vuln-feed` row says whether it finished. A repo
+    # checkov skip on the default branch. Readers take the rows of the
+    # newest run (one RunUrl for the whole estate) that has its
+    # `run-complete` row, so a repo archived since drops out and a run that
+    # failed partway is never shown as current. A repo
     # with nothing to report still gets one `none` row, so "clean" can be
     # told from "not read". At a few hundred bytes a row, even a thousand
     # open alerts is well under 1 MB a day against the 0.15 GB cap.
@@ -77,12 +78,15 @@ locals {
       { name = "TimeGenerated", type = "datetime" },
       { name = "Repo", type = "string" },
       # Lower-cased by the sender: trivy | codeql | dependabot | checkov |
-      # none, or another code-scanning tool's lower-cased tool.name
+      # none (nothing open) | unscanned (no source enabled) | run-complete
+      # (the run's last row, written only once every row before it posted),
+      # or another code-scanning tool's lower-cased tool.name
       { name = "Tool", type = "string" },
       # critical | high | medium | low | note | waived (checkov skips).
-      # Code scanning's security_severity_level, else its rule severity
-      # mapped (error -> high, warning -> medium, note -> note); Dependabot's
-      # advisory severity (moderate -> medium).
+      # Code scanning's security_severity_level; a quality alert without one
+      # is mapped down from its rule severity (error -> low, warning and
+      # note -> note), so it never counts as high. Dependabot's advisory
+      # severity (moderate -> medium).
       { name = "Severity", type = "string" },
       # open | accepted (checkov skips)
       { name = "State", type = "string" },
