@@ -16,7 +16,7 @@ The split it enforces:
 | Container Apps environment | yes | no |
 | Log Analytics, App Insights | yes | no |
 | Job-failure, log-quota and ops-event alerts, budget | yes | no |
-| `Deployments_CL`/`OpsEvents_CL`/`Costs_CL`, their DCE and DCR | yes | sends rows |
+| `Deployments_CL`/`OpsEvents_CL`/`Costs_CL`/`Vulnerabilities_CL`, their DCE and DCR | yes | sends rows |
 | Resource group | its own | its own |
 | Key Vault, managed identity | **no** | yes |
 | Container apps and jobs | **no** | yes |
@@ -60,8 +60,8 @@ Two consequences that bite:
 Nothing here bills while idle, and that is the whole design. There used to be
 one deliberate exception, a shared Postgres Flexible Server (B1ms, ~£13/month
 with no auto-pause tier). It was removed in 2026-11 once nothing used it:
-every tenant keeps its data in blob storage (market-agent as DuckDB) and
-Grafana in SQLite. `monthly_budget_amount` was raised from 5 to 25 for it and
+every tenant keeps its data in blob storage (market-agent as DuckDB), and
+obsview keeps none. `monthly_budget_amount` was raised from 5 to 25 for it and
 went back to 5 when it went. Do not add a standing cost without the trade-off being
 made out loud:
 

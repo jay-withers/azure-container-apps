@@ -3,7 +3,7 @@ locals {
   event_table_retention_days = 90
 
   # The custom tables tenants write to through the Logs Ingestion
-  # API, and that Grafana reads. Each list is the table's schema *and* the DCR's
+  # API, and that obsview reads. Each list is the table's schema *and* the DCR's
   # stream declaration, so the two cannot drift: a column the stream sends but
   # the table lacks is dropped silently, with nothing in any log to say so.
   #
@@ -61,6 +61,44 @@ locals {
       { name = "ResourceId", type = "string" },
       { name = "Cost", type = "real" },
       { name = "Currency", type = "string" },
+      { name = "RunUrl", type = "string" },
+    ]
+
+    # Open security findings per repo, written daily by observability's
+    # schedule-vulnerabilities as a full snapshot of the estate: every open
+    # code-scanning alert (Trivy, CodeQL) and Dependabot alert, and every
+    # checkov skip on the default branch. Readers take the latest run's rows
+    # (one RunUrl for the whole estate), so a repo archived since drops out;
+    # the run's OpsEvents_CL `vuln-feed` row says whether it finished. A repo
+    # with nothing to report still gets one `none` row, so "clean" can be
+    # told from "not read". At a few hundred bytes a row, even a thousand
+    # open alerts is well under 1 MB a day against the 0.15 GB cap.
+    Vulnerabilities_CL = [
+      { name = "TimeGenerated", type = "datetime" },
+      { name = "Repo", type = "string" },
+      # Lower-cased by the sender: trivy | codeql | dependabot | checkov |
+      # none, or another code-scanning tool's lower-cased tool.name
+      { name = "Tool", type = "string" },
+      # critical | high | medium | low | note | waived (checkov skips).
+      # Code scanning's security_severity_level, else its rule severity
+      # mapped (error -> high, warning -> medium, note -> note); Dependabot's
+      # advisory severity (moderate -> medium).
+      { name = "Severity", type = "string" },
+      # open | accepted (checkov skips)
+      { name = "State", type = "string" },
+      { name = "RuleId", type = "string" },
+      { name = "CveId", type = "string" },
+      { name = "Package", type = "string" },
+      # true when a patched version exists; false otherwise, including the
+      # tools that have no notion of one (CodeQL, checkov, none rows)
+      { name = "Fixable", type = "boolean" },
+      # file:line, image or manifest path
+      { name = "Location", type = "string" },
+      # The rule's description, advisory summary or skip reason. Not
+      # `Title`: Log Analytics reserves that column name.
+      { name = "Summary", type = "string" },
+      { name = "AlertUrl", type = "string" },
+      { name = "CreatedAt", type = "datetime" },
       { name = "RunUrl", type = "string" },
     ]
   }
