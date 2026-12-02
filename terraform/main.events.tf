@@ -1,6 +1,7 @@
-# Deploy and operational events, sent by tenants (and by the shared deploy
-# workflow on their behalf) through the Logs Ingestion API: a POST to the data
-# collection endpoint, naming this rule and a stream. Nothing here bills while
+# Deploy and operational events, costs and security findings, sent by
+# tenants (and by the shared deploy workflow on their behalf) through the
+# Logs Ingestion API: a POST to the data collection endpoint, naming this rule
+# and a stream. Nothing here bills while
 # idle — the endpoint and rule are free, and the rows count against the same
 # workspace cap as everything else, at a few hundred bytes each.
 #
