@@ -18,7 +18,7 @@ Analytics free grant.
 | Application Insights | yes | |
 | HTTP request logs (`ContainerAppHTTPLogs`) | yes | |
 | Crash, HTTP-error, log-quota and ops-event alerts, and a budget | yes | |
-| `Deployments_CL`, `OpsEvents_CL`, `Costs_CL`, `Vulnerabilities_CL` and their ingestion endpoint and rule | yes | sends rows |
+| `Deployments_CL`, `OpsEvents_CL`, `Costs_CL`, `Vulnerabilities_CL`, `Delivery_CL` and their ingestion endpoint and rule | yes | sends rows |
 | Resource group | for the above | its own |
 | Key Vault | | its own |
 | Managed identity | | its own |
@@ -40,7 +40,7 @@ identity can read.
 **Sending events** needs `Monitoring Metrics Publisher` on the events rule,
 granted to each repo's deploy identity in github-repos (a role assignment no
 pipeline here may create). The shared deploy workflow writes a `Deployments_CL`
-row on every deploy by itself; jobs write `OpsEvents_CL` heartbeats, and observability writes nightly `Costs_CL` and daily `Vulnerabilities_CL` rows.
+row on every deploy by itself; jobs write `OpsEvents_CL` heartbeats, and observability writes nightly `Costs_CL` and daily `Vulnerabilities_CL` and `Delivery_CL` rows.
 
 **A container app or job may live in a different resource group from its
 environment, but not a different region.** Everything deploying here must be in

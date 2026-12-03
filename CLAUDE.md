@@ -16,7 +16,7 @@ The split it enforces:
 | Container Apps environment | yes | no |
 | Log Analytics, App Insights | yes | no |
 | Job-failure, log-quota and ops-event alerts, budget | yes | no |
-| `Deployments_CL`/`OpsEvents_CL`/`Costs_CL`/`Vulnerabilities_CL`, their DCE and DCR | yes | sends rows |
+| `Deployments_CL`/`OpsEvents_CL`/`Costs_CL`/`Vulnerabilities_CL`/`Delivery_CL`, their DCE and DCR | yes | sends rows |
 | Resource group | its own | its own |
 | Key Vault, managed identity | **no** | yes |
 | Container apps and jobs | **no** | yes |

@@ -8,7 +8,9 @@ locals {
   # the table lacks is dropped silently, with nothing in any log to say so.
   #
   # `TimeGenerated` is mandatory on every custom table. The sender sets it, so
-  # a row records when the thing happened, not when it was ingested.
+  # a row records when the thing happened, not when it was ingested. The
+  # snapshot tables (Vulnerabilities_CL, Delivery_CL) are the exception: every
+  # row carries its run's time.
   event_tables = {
     # One row per run of jay-withers/workflows' container-apps-deploy.yml,
     # written by its last step whatever the outcome.
@@ -104,6 +106,36 @@ locals {
       { name = "Summary", type = "string" },
       { name = "AlertUrl", type = "string" },
       { name = "CreatedAt", type = "datetime" },
+      { name = "RunUrl", type = "string" },
+    ]
+
+    # What each repo shipped and which vulnerabilities it fixed, written daily
+    # by observability's schedule-delivery as a full snapshot of the last 90
+    # days. Readers take the newest run that has its `run-complete` row, as
+    # for Vulnerabilities_CL, so a missed day repairs itself. `TimeGenerated`
+    # is the run's time, the same on every row: Azure Monitor won't keep one
+    # months old, so when each thing happened has columns of its own. About
+    # 2,750 rows a run when it was added (2026-12), roughly 1 MB.
+    Delivery_CL = [
+      { name = "TimeGenerated", type = "datetime" },
+      { name = "Repo", type = "string" },
+      # feat | fix | renovate (a commit on the default branch) | vuln-fixed |
+      # run-complete (the run's last row, written only once every row before
+      # it posted)
+      { name = "Kind", type = "string" },
+      # The commit's title, or the CVE or rule that was fixed
+      { name = "Summary", type = "string" },
+      # critical | high, on vuln-fixed rows only
+      { name = "Severity", type = "string" },
+      # The first release tag holding the commit; empty until there is one
+      { name = "Version", type = "string" },
+      # When a fixed vulnerability's alert opened
+      { name = "StartedAt", type = "datetime" },
+      # When the commit merged, or the alert closed
+      { name = "HappenedAt", type = "datetime" },
+      # When `Version` was tagged
+      { name = "ReleasedAt", type = "datetime" },
+      { name = "Url", type = "string" },
       { name = "RunUrl", type = "string" },
     ]
   }
