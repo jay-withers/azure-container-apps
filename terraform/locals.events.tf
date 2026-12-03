@@ -127,7 +127,9 @@ locals {
       { name = "Summary", type = "string" },
       # critical | high, on vuln-fixed rows only
       { name = "Severity", type = "string" },
-      # The first release tag holding the commit; empty until there is one
+      # The first release tag holding the commit. Empty until there is one, and
+      # for a released change that isn't in an app's image (CI, docs), which
+      # has a ReleasedAt but no deploy to wait for
       { name = "Version", type = "string" },
       # When a fixed vulnerability's alert opened
       { name = "StartedAt", type = "datetime" },
