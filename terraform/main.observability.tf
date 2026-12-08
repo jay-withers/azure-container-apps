@@ -3,7 +3,7 @@
 # configuration has never heard of, and it keeps all ingestion inside one
 # 5 GB/month free grant rather than splitting the grant per project.
 resource "azurerm_log_analytics_workspace" "this" {
-  name                = module.naming.log_analytics_workspace.name
+  name                = local.names.log_analytics_workspace
   resource_group_name = azurerm_resource_group.this.name
   location            = azurerm_resource_group.this.location
   sku                 = "PerGB2018"
@@ -19,7 +19,7 @@ resource "azurerm_log_analytics_workspace" "this" {
 }
 
 resource "azurerm_application_insights" "this" {
-  name                = module.naming.application_insights.name
+  name                = local.names.application_insights
   resource_group_name = azurerm_resource_group.this.name
   location            = azurerm_resource_group.this.location
   application_type    = "web"
@@ -47,7 +47,7 @@ resource "azurerm_application_insights" "this" {
 # meaningfully move the needle on the shared cap — worth knowing before a
 # high-traffic tenant joins.
 resource "azurerm_monitor_diagnostic_setting" "http_logs" {
-  name                       = module.naming.monitor_diagnostic_setting.name
+  name                       = local.names.monitor_diagnostic_setting
   target_resource_id         = azurerm_container_app_environment.this.id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
 

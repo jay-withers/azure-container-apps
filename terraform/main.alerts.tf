@@ -23,7 +23,7 @@
 # role to whoever currently holds it on the subscription, so there is nothing to
 # commit, nothing in state, and nothing to update when the person changes.
 resource "azurerm_monitor_action_group" "this" {
-  name                = module.naming.monitor_action_group.name
+  name                = local.names.monitor_action_group
   resource_group_name = azurerm_resource_group.this.name
 
   # Max 12 characters, and it is what appears in the email subject.

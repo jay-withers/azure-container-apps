@@ -1,6 +1,5 @@
 locals {
-  # `Azure/naming/azurerm` has a single monitor_scheduled_query_rules_alert
-  # token and this configuration needs two rules, so both are named by hand from
-  # one prefix rather than by the module.
-  alert_name_prefix = "${var.project_name}-${var.environment}"
+  # The alert rules and the budget are named by hand rather than in
+  # locals.naming.tf: there are several of each type, each needing its own name.
+  alert_name_prefix = local.name_suffix
 }

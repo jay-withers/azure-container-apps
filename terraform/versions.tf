@@ -11,8 +11,10 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 5.0"
     }
-    # Transitive dependency of module.naming, declared so the provider footprint
-    # is visible.
+    # Nothing here uses it any more: it was the archived Azure/naming module's.
+    # It stays until the apply that destroys that module's two orphaned
+    # random_string resources has run, since destroying them needs the
+    # provider; remove it (and its lock entry) after that.
     random = {
       source  = "hashicorp/random"
       version = "~> 3.0"

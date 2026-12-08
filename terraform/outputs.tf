@@ -3,8 +3,8 @@
 # the name and resource group below, rather than reading this state — no shared
 # credentials, and the coupling stays a convention rather than a lock.
 #
-# The values are stable by construction: `.name` is used throughout rather than
-# `.name_unique`, so there is no random suffix to look up.
+# The values are stable by construction: every name is deterministic
+# (locals.naming.tf), with no random suffix to look up.
 
 output "resource_group_name" {
   description = "Resource group holding the shared environment and workspace. Tenants pass this as the resource group of their environment data source; their own resources live in their own group."
