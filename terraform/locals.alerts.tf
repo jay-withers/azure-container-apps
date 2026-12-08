@@ -1,5 +1,5 @@
 locals {
-  # The alert rules are named by hand from one prefix rather than from
-  # locals.naming.tf: there are several of them, each needing its own name.
-  alert_name_prefix = "${var.project_name}-${var.environment}"
+  # The alert rules and the budget are named by hand rather than in
+  # locals.naming.tf: there are several of each type, each needing its own name.
+  alert_name_prefix = local.name_suffix
 }
