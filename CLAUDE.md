@@ -152,8 +152,10 @@ it is permanent in this repository's history — override with
 
 ## Naming
 
-`.name`, not `.name_unique`. Tenants resolve the environment **by name**, so a
-random suffix would make that convention unusable — this is a harder
+Names come from `terraform/locals.naming.tf`: `<abbreviation>-<project>-<env>`,
+the archived `Azure/naming` module's 0.4.4 formula written out, so no module
+comes from the Terraform Registry. No random suffix: tenants resolve the
+environment **by name**, so one would make that convention unusable — this is a harder
 requirement here than it was in market-agent, where it was a preference.
 
 At `project_name = "platform"`, `environment = "dev"`:
@@ -175,9 +177,8 @@ anything has deployed.
 The DCE and DCR are named by hand (`dce-platform-dev`,
 `dcr-platform-events-dev`).
 
-Two rules hold that the naming module does not: there is no
-`monitor_scheduled_query_rules_alert` token for two distinct rules, so both are
-named by hand from `local.alert_name_prefix`; and Key Vault-style global
+Alert rules and the budget aren't in `local.names`: each is named by hand from
+`local.alert_name_prefix` (the shared `<project>-<env>` suffix); and Key Vault-style global
 uniqueness does not apply to anything here.
 
 ## Events

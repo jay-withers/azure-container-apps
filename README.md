@@ -83,8 +83,9 @@ full outage in September 2026 from exactly this: a `command` under
 every workload crash-looped on `executable file not found`. Use `args` to pick a
 subcommand; let the image own the entrypoint.
 
-**A job name must fit 32 characters**, and the naming module truncates silently
-rather than failing. `caj-<project>-<env>-<workload>` is the shape; check with
+**A job name must fit 32 characters**, and a name cut to length (`substr` in
+`locals.naming.tf`, as the old naming module did) is cut silently rather than
+failing. `caj-<project>-<env>-<workload>` is the shape; check with
 `terraform console` before committing to a name.
 
 ### Plan `dev` only
