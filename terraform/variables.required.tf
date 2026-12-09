@@ -13,9 +13,7 @@ variable "alert_email_address" {
   type        = string
 
   validation {
-    # Printable ASCII either side of the `@`. A curly quote pasted from
-    # somewhere that autocorrects is invisible in most output and has already
-    # cost the market-agent project one day's summary email.
+    # A pasted curly quote is invisible in most output.
     condition     = var.alert_email_address == "" || can(regex("^[!-?A-~]+@[!-?A-~]+\\.[!-?A-~]+$", var.alert_email_address))
     error_message = "alert_email_address must be empty or a plain-ASCII email address."
   }

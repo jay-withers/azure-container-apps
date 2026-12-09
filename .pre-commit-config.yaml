@@ -65,12 +65,6 @@ repos:
         pass_filenames: false
         files: \.tf$
 
-      # Replace TFLint/Checkov's upstream hooks entirely rather than adding a
-      # fixed entry per environment: these discover terraform/environments/*.tfvars
-      # at runtime, so a new environment's tfvars is covered automatically —
-      # no pre-commit config change needed — and rules that depend on concrete
-      # variable values (naming, tags, region-specific checks) are evaluated
-      # against what each environment actually deploys, not unresolved variables.
       - id: tflint-per-env
         name: TFLint (per environment)
         description: Runs tflint against terraform/ once per terraform/environments/*.tfvars file.
