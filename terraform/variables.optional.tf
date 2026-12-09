@@ -4,20 +4,16 @@ variable "project_name" {
   default     = "platform"
 
   validation {
-    # Lowercase only: container app environments, like container apps and jobs,
-    # reject uppercase. 15 characters keeps every name here inside its type's
-    # limit, the tightest of which is the 32 allowed for the environment.
+    # Container app environments reject uppercase; 15 characters keeps every
+    # name inside its type's limit.
     condition     = can(regex("^[a-z][a-z0-9]{1,14}$", var.project_name))
     error_message = "project_name must be 2-15 lowercase alphanumeric characters, starting with a letter."
   }
 }
 
 variable "location" {
-  # Constrained by the `allowed-locations-dev` policy, which denies anything
-  # outside westeurope/northeurope. northeurope matches the existing
-  # market-agent deployment, which matters: a container app or job may sit in a
-  # different resource group from its environment, but not a different region,
-  # so this is the region every tenant is bound to.
+  # Every tenant is bound to this region: a container app can't be in a
+  # different region from its environment.
   description = "Azure region resources are created in. Every tenant workload must be in this same region."
   type        = string
   default     = "northeurope"

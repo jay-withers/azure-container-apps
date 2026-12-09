@@ -1,21 +1,7 @@
 name: cd-terraform
 
-# Plans dev on every merge to main that touches Terraform, through the shared
-# terraform-deploy.yml, and applies only when run by hand (Actions -> Run
-# workflow). A merge whose plan has changes opens a `terraform-pending` issue
-# instead; the manual run applies exactly the plan it prints and closes the
-# issue. Infrastructure changes wait for a human; app deploys don't.
-#
-# Only dev, because only dev is ever applied — see "Environments" in the
-# README.
-#
-# Auth is the OIDC identity github-repos creates for this repo. The shared
-# job runs in the `dev` GitHub environment, which holds AZURE_CLIENT_ID,
-# AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID and makes the token subject
-# `<repo prefix>:environment:dev` — the subject the identity's one federated
-# credential trusts, for ci-terraform's plans and this apply alike. The
-# identity holds Contributor on rg-platform-dev and Reader on the subscription,
-# nothing more.
+# Applies only on a manual run; a merge just plans and opens a
+# `terraform-pending` issue if there are changes.
 on:
   push:
     branches: [main]
@@ -23,7 +9,6 @@ on:
       - "terraform/**"
       - "mise.toml"
       - ".github/workflows/cd-terraform.yml"
-  # The manual apply: also re-runs a failed apply, or corrects drift.
   workflow_dispatch:
 
 permissions:
