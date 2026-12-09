@@ -80,6 +80,9 @@ locals {
       { name = "Summary", type = "string" },
       # critical | high, on vuln-fixed rows only
       { name = "Severity", type = "string" },
+      { name = "Version", type = "string" },
+      { name = "StartedAt", type = "datetime" },
+      { name = "HappenedAt", type = "datetime" },
       { name = "ReleasedAt", type = "datetime" },
       { name = "Url", type = "string" },
       { name = "RunUrl", type = "string" },

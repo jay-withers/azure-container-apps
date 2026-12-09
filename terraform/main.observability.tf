@@ -30,3 +30,14 @@ resource "azurerm_application_insights" "this" {
 # `log_analytics_workspace_id`, so a setting for them would ingest each line
 # twice against the shared cap. HTTP logs bill per request, so a high-traffic
 # tenant could move the cap.
+resource "azurerm_monitor_diagnostic_setting" "http_logs" {
+  name                       = local.names.monitor_diagnostic_setting
+  target_resource_id         = azurerm_container_app_environment.this.id
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.this.id
+
+  enabled_log {
+    category = "ContainerAppHTTPLogs"
+  }
+}
+
+# No `AllMetrics`: metrics are already in the free platform metric store.
