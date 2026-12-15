@@ -39,7 +39,7 @@ variable "monthly_budget_amount" {
 variable "budget_start_date" {
   description = "First day of the budget's first period, which Azure requires to be the first of a month. Ignored after creation — see the `lifecycle` block in `main.alerts.tf` — so it only matters on a fresh apply, and a date in an already-past month is rejected on create."
   type        = string
-  default     = "2026-09-01T00:00:00Z"
+  default     = "2026-12-01T00:00:00Z"
 
   validation {
     condition     = can(regex("^\\d{4}-\\d{2}-01T00:00:00Z$", var.budget_start_date))
