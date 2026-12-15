@@ -227,7 +227,7 @@ happened once.
 
 ## State and the partial backend
 
-State lives in `sttfsharedjw` / `rg-tfstate-shared`, container
+State lives in `sttfsharedjw2` / `rg-tfstate-shared`, container
 `azure-container-apps`, created by `github-repos`' Terraform
 (`state_consumers`) along with its OIDC identity. The `backend "azurerm" {}`
 block in `versions.tf` is **partial** — per-environment values are in
