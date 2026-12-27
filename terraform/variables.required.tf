@@ -9,7 +9,7 @@ variable "environment" {
 }
 
 variable "alert_email_address" {
-  description = "Address added to the alert action group as an email receiver, alongside the ARM role receiver that reaches whoever holds `Owner` on the subscription. Set it empty to send to the Owner role alone. Not committed: CI reads it from the TF_VAR_ALERT_EMAIL_ADDRESS variable github-repos sets on the `dev` environment; a local plan needs TF_VAR_alert_email_address exported."
+  description = "Address the alert action group emails. Set it empty for no receiver. Not committed: CI reads it from the TF_VAR_ALERT_EMAIL_ADDRESS variable github-repos sets on the `dev` environment; a local plan needs TF_VAR_alert_email_address exported."
   type        = string
 
   validation {

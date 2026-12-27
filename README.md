@@ -17,7 +17,7 @@ Analytics free grant.
 | Log Analytics workspace | yes | |
 | Application Insights | yes | |
 | HTTP request logs (`ContainerAppHTTPLogs`) | yes | |
-| Crash, HTTP-error, log-quota and ops-event alerts, and a budget | yes | |
+| Log-quota alert and a budget | yes | |
 | `Deployments_CL`, `OpsEvents_CL`, `Costs_CL`, `Vulnerabilities_CL`, `Delivery_CL` and their ingestion endpoint and rule | yes | sends rows |
 | Resource group | for the above | its own |
 | Key Vault | | its own |
@@ -98,50 +98,28 @@ matrix used here.
 
 ## Alerting
 
-Five log-query rules against the shared workspace, each split by workload or
-check so one already firing does not mask another, and each covering tenants
-added later with no change here.
+One log-query rule against the shared workspace, **log quota**. The 0.15
+GB/day cap is shared, and reaching it stops ingestion for every project for
+the rest of the day, which blinds everything that reads logs. Evaluated
+hourly, firing at 80% of the cap.
 
-**Workload crashed.** Any job or app emitting `ContainerCrashing`,
-`BackoffLimitExceeded` or `StartError`: a container that never started, which
-is the one failure a project's own code can never report, because none of it
-ran. It is a log query rather than a metric alert on `Executions`
-deliberately: the metric alert was tried in market-agent and verified on
-2026-09-18 not to fire, despite a real failed execution.
-
-**App errors.** 4xx/5xx responses from `ContainerAppHTTPLogs`, which the
-environment ships only through the diagnostic setting here. 401s and
-`/favicon.ico` 404s are excluded, and the rule counts repeats of the same
-(app, path, status) in a window, so internet scanner sweeps don't fire it but
-a path that keeps failing does. A tenant that serves public traffic with a
-normal error rate should ask for a per-app exclusion rather than everyone
-losing the signal.
-
-**Log quota.** The 0.15 GB/day cap is shared. Reaching it stops ingestion for
-every project for the rest of the day, including the rules above, which read
-logs. Evaluated hourly, firing at 80% of the cap.
-
-**Ops event bad.** The latest `OpsEvents_CL` row per check reports a problem:
-Terraform drift (each repo's nightly `schedule-drift`), an expiring
-certificate, an overdue job, a billable session resource left running, or a
-failed cost feed (all from observability).
-
-**Ops events silent.** Nothing has written to `OpsEvents_CL` for two days, so a
-dead emitter can't pass for a quiet, healthy estate.
-
-A schedule that silently never fires emits no log, so the rules can't see
-it directly; observability's daily heartbeat check catches it and reports
-`overdue` through `OpsEvents_CL`.
+Crashes, HTTP errors, problems reported in `OpsEvents_CL` (drift, expiring
+certificates, overdue jobs, resources left running, failed feeds) and a
+silent `OpsEvents_CL` are not alerted on. The **daily estate check**, a Claude
+scheduled task, reads them each morning through observability's MCP server
+and reports in one factory issue. See factory's
+[daily estate check plan](https://github.com/jay-withers/factory/blob/main/docs/plans/daily-estate-check.md).
+The four rules that used to cover them were removed in December 2026, and git
+history has them.
 
 A **budget** on this resource group (`monthly_budget_amount`, default 5)
 notifies at 80% actual and 100% forecast spend. Nothing here bills while
 idle, so it is a backstop for a mistake, such as a workload profile attached
 by hand. Each tenant's spend is its own group's budget.
 
-Alerts reach whoever holds `Owner` on the subscription via an ARM role receiver,
-plus the address in `var.alert_email_address`. The role receiver needs no
-address in configuration or state, which is what makes it usable in a public
-repository.
+The log-quota alert goes to the address in `var.alert_email_address` (the
+budget notifies the subscription's Owner role). The address is never
+committed: CI reads it from a `dev` environment variable set by github-repos.
 
 ## Bootstrapping
 
@@ -158,7 +136,8 @@ from here. Don't create it with `az storage container create`: github-repos
 would then fail to create it and need an `import`. On a fresh subscription,
 apply just that container in github-repos first, because github-repos' full
 apply looks up this repo's environment and events rule (factory's
-`docs/greenfield.md` has the order).
+[greenfield guide](https://github.com/jay-withers/factory/blob/main/docs/greenfield.md)
+has the order).
 
 `Microsoft.App` genuinely needs this — the environment fails with
 `MissingSubscriptionRegistration` on a subscription where it has never been
@@ -225,7 +204,7 @@ SHA. Required checks: `pre-commit / Pre-commit`, `terraform / Terraform` and
   when there are changes; **Actions → cd-terraform → Run workflow** applies.
 - **cd-tag**: a semver tag and release on every merge to `main`.
 - **schedule-drift**: a nightly plan of dev, recorded in `OpsEvents_CL`, so
-  drift raises the ops-event alert.
+  drift shows in observability and the daily estate check.
 - **manual-terraform-unlock**: releases a stuck state lock, given the lock ID
   from an "Error acquiring the state lock" message.
 

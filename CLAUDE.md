@@ -15,7 +15,7 @@ The split it enforces:
 | --- | --- | --- |
 | Container Apps environment | yes | no |
 | Log Analytics, App Insights | yes | no |
-| Job-failure, log-quota and ops-event alerts, budget | yes | no |
+| Log-quota alert, budget | yes | no |
 | `Deployments_CL`/`OpsEvents_CL`/`Costs_CL`/`Vulnerabilities_CL`/`Delivery_CL`, their DCE and DCR | yes | sends rows |
 | Resource group | its own | its own |
 | Key Vault, managed identity | **no** | yes |
@@ -80,8 +80,8 @@ made out loud:
 
 **The ingestion cap is now shared across every tenant**, which market-agent's
 was not. Reaching it stops ingestion for all of them for the rest of the day —
-and that is the one failure that blinds everything else, because the
-job-failure alert reads logs rather than metrics. Measured ingestion on
+and that is the one failure that blinds everything else, because observability
+and the daily estate check read logs rather than metrics. Measured ingestion on
 market-agent is ~0.0005 GB/day, so 0.15 is watching for a runaway (a
 crash-looping replica logging at speed) rather than for growth.
 `local.log_daily_quota_gb` feeds both the workspace and the alert threshold so
@@ -89,39 +89,27 @@ the two cannot drift.
 
 ## Alerting
 
-**The job-failure alert is a log query, not a metric alert, and that was
-learned the hard way.** market-agent's equivalent watched the `Executions`
-metric with `state = Failed`. That metric is a **gauge sampled per minute, not
-a counter** — it reports how many executions are in each state *right now* — and
-the rule never fired despite the metric crossing its threshold, verified across
-seven days of a real outage in which every workload was crash-looping. It was
-replaced there and is not reproduced here.
+**Only the log-quota alert is left, on purpose.** Crashes, app errors, and
+problems or silence in `OpsEvents_CL` were four log-query rules here until
+December 2026. The daily estate check now reports them: a Claude scheduled
+task that reads observability's MCP server each morning (factory's
+[daily estate check plan](https://github.com/jay-withers/factory/blob/main/docs/plans/daily-estate-check.md)).
+Don't add them back without changing that plan.
 
-**`ops_event_bad` and `ops_events_silent` read `OpsEvents_CL`, not
-platform logs.** The first fires on the latest `failed`, `drifted`,
-`expiring`, `overdue` or `running` row per Kind and Name (drift from
-terraform-deploy's nightly check; expiry, job heartbeats, session resources
-left running and the cost feed from observability); the second when
-the table gets nothing for two days (every emitter is daily, and GitHub
-starts schedules hours late), so a dead emitter can't pass for a quiet
-estate. Job liveness is computed in observability, not here: learning a
-weekly job's cadence needs 30 days of history, and a log alert's window is at
-most two.
+If crash alerting ever comes back, two things were learned the hard way:
 
-This rule reads `ContainerAppSystemLogs_CL` for
-`ContainerCrashing`/`BackoffLimitExceeded`/`StartError`, which is a property of
-the shared workspace, so **one rule covers every tenant with no edit here when
-a new one deploys**.
+- **Make it a log query on `ContainerAppSystemLogs_CL`, not a metric alert.**
+  market-agent watched the `Executions` metric with `state = Failed`. That
+  metric is a **gauge sampled per minute, not a counter**, and the rule never
+  fired across seven days of a real outage in which every workload was
+  crash-looping.
+- **Split it on the workload-name dimension.** That table has no resource
+  group column and `_ResourceId` is **empty on every row** (verified across
+  1,701 rows), so there is nothing to build an ARM ID from.
 
-It splits on the `JobName_s` **dimension** rather than using
-`resource_id_column`, and that is not a style choice: `ContainerAppSystemLogs_CL`
-carries no resource group column and `_ResourceId` is **empty on every row**
-(verified across 1,701 rows), so there is nothing to build an ARM ID from. An
-earlier draft of the plan assumed there was.
-
-Known gap, worth stating rather than discovering: **a cron that silently never
-fires emits no log and raises nothing.** A missing digest email is the only
-signal. Fixing that needs a tenant-side heartbeat, not a rule here.
+Job liveness (a cron that silently never fires) is computed in observability
+from 30 days of history and reported as `overdue` in `OpsEvents_CL`, which the
+daily estate check reads.
 
 Other decisions not to re-litigate:
 
@@ -142,13 +130,10 @@ Other decisions not to re-litigate:
   useful moment.
 - **The budget notifies, it does not stop anything.** Azure budgets never do.
 
-Alerts reach subscription Owners through an `arm_role_receiver`, which needs no
-address in config or state. `alert_email_address` adds a specific address on
-top; note it has a **committed default**, which is a deliberate departure from
-market-agent, where the recipient was kept in Key Vault precisely because that
-repository is public. An address is an identifier rather than a credential, but
-it is permanent in this repository's history — override with
-`TF_VAR_alert_email_address` to keep a different one out of git.
+The log-quota alert goes to `alert_email_address` alone (the Owner role
+receiver was removed in #11); the budget notifies the subscription's Owner role. It has no default and is never committed: CI reads
+`TF_VAR_ALERT_EMAIL_ADDRESS` from the `dev` environment github-repos sets, and
+a local plan needs `TF_VAR_alert_email_address` exported.
 
 ## Naming
 
