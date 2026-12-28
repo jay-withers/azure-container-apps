@@ -241,7 +241,7 @@ make lint      # every hook against every file
 make fmt       # terraform fmt -recursive
 make validate  # terraform init + validate (no Azure credentials)
 make plan      # terraform init + plan (ENV=dev|stg|prd, default dev)
-make apply     # terraform init + apply (ENV=dev|stg|prd, default dev; dev is applied by running cd-terraform by hand)
+make apply     # terraform init + apply (ENV=dev|stg|prd, default dev; dev is applied by cd-terraform)
 make outputs   # print the values a tenant needs
 ```
 
@@ -284,12 +284,12 @@ outside the environment can't read them. Don't add a GitHub environment to a
 calling job, and don't plan stg or prd here without first federating them in
 `github-repos`.
 
-`cd-terraform` **plans dev on merge to main and applies only when run by
-hand** (Actions → Run workflow), via the shared `terraform-deploy.yml`. A merge
-whose plan has changes opens a `terraform-pending` issue; the manual run
-applies exactly the plan it prints and closes it. It runs in the same `dev` environment, and the
+`cd-terraform` **applies dev on merge to main, unless the plan deletes or
+replaces anything**, via the shared `terraform-deploy.yml`. Such a plan applies
+nothing and opens a `terraform-pending` issue; a manual run (Actions → Run
+workflow) applies exactly the plan it prints and closes it. It runs in the same `dev` environment, and the
 identity holds Contributor on `rg-platform-dev` (granted in `github-repos`).
-Apply dev by running `cd-terraform`, not with a local `make apply`. `make apply` is
+Apply dev through `cd-terraform`, not with a local `make apply`. `make apply` is
 still how stg or prd would be applied, if that is ever decided.
 
 ## Commit messages

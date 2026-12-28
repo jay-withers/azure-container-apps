@@ -1,7 +1,7 @@
 name: cd-terraform
 
-# Applies only on a manual run; a merge just plans and opens a
-# `terraform-pending` issue if there are changes.
+# Applies dev on merge, unless the plan deletes or replaces anything: that opens a
+# `terraform-pending` issue and waits for a run by hand.
 on:
   push:
     branches: [main]
@@ -20,7 +20,8 @@ jobs:
       id-token: write
       contents: read
       issues: write # the deploy-failed issue
-    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@5e97d4efdb2dce0968009aa987a3aede8b196de5 # v1.48.6
+    uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@c3931ca6e70a103b41c093d4ecf0deb38a97bc6d # v1.50.0
     with:
       environment: dev
       apply: ${{ github.event_name == 'workflow_dispatch' }}
+      apply-on-merge: true

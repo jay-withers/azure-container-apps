@@ -143,7 +143,7 @@ has the order).
 `MissingSubscriptionRegistration` on a subscription where it has never been
 registered.
 
-Then apply dev by merging and running `cd-terraform` (see CI/CD below).
+Then apply dev by merging (see CI/CD below).
 `make plan ENV=dev` previews it locally; `make apply` is only for stg or prd,
 if they are ever brought up.
 
@@ -182,7 +182,7 @@ make lint       # every hook against every file
 make fmt        # terraform fmt -recursive
 make validate   # init + validate, no Azure credentials
 make plan       # init + plan     (ENV=dev|stg|prd, default dev)
-make apply      # init + apply    (stg/prd only, if ever; dev is applied by running cd-terraform)
+make apply      # init + apply    (stg/prd only, if ever; dev is applied by cd-terraform)
 make outputs    # the values a project needs to point at this environment
 ```
 
@@ -200,8 +200,10 @@ SHA. Required checks: `pre-commit / Pre-commit`, `terraform / Terraform` and
 - **ci-terraform**: credential-free validate of all three environments, then
   a real plan of dev, commented on the PR.
 - **ci-codeql**: CodeQL code scanning of the workflows.
-- **cd-terraform**: plans dev on merge and opens a `terraform-pending` issue
-  when there are changes; **Actions → cd-terraform → Run workflow** applies.
+- **cd-terraform**: applies dev on merge. A plan that
+  deletes or replaces anything applies nothing: it opens a
+  `terraform-pending` issue, and **Actions → cd-terraform → Run workflow**
+  applies it.
 - **cd-tag**: a semver tag and release on every merge to `main`.
 - **schedule-drift**: a nightly plan of dev, recorded in `OpsEvents_CL`, so
   drift shows in observability and the daily estate check.
