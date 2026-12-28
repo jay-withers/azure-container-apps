@@ -1,7 +1,7 @@
 name: cd-terraform
 
-# Applies only on a manual run; a merge just plans and opens a
-# `terraform-pending` issue if there are changes.
+# Applies dev on merge, unless the plan deletes or replaces anything: that opens a
+# `terraform-pending` issue and waits for a run by hand.
 on:
   push:
     branches: [main]
@@ -24,3 +24,4 @@ jobs:
     with:
       environment: dev
       apply: ${{ github.event_name == 'workflow_dispatch' }}
+      apply-on-merge: true
