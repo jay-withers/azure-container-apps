@@ -119,7 +119,7 @@ by hand. Each tenant's spend is its own group's budget.
 
 The log-quota alert goes to the address in `var.alert_email_address` (the
 budget notifies the subscription's Owner role). The address is never
-committed: CI reads it from a `dev` environment variable set by github-repos.
+committed: CI reads it from a `dev` environment secret set by github-repos.
 
 ## Bootstrapping
 

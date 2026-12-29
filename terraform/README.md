@@ -41,7 +41,7 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_alert_email_address"></a> [alert\_email\_address](#input\_alert\_email\_address) | Address the alert action group emails. Set it empty for no receiver. Not committed: CI reads it from the TF\_VAR\_ALERT\_EMAIL\_ADDRESS variable github-repos sets on the `dev` environment; a local plan needs TF\_VAR\_alert\_email\_address exported. | `string` | n/a | yes |
+| <a name="input_alert_email_address"></a> [alert\_email\_address](#input\_alert\_email\_address) | Address the alert action group emails. Set it empty for no receiver. Not committed: CI reads it from the TF\_VAR\_ALERT\_EMAIL\_ADDRESS secret github-repos sets on the `dev` environment; a local plan needs TF\_VAR\_alert\_email\_address exported. | `string` | n/a | yes |
 | <a name="input_budget_start_date"></a> [budget\_start\_date](#input\_budget\_start\_date) | First day of the budget's first period, which Azure requires to be the first of a month. Ignored after creation — see the `lifecycle` block in `main.alerts.tf` — so it only matters on a fresh apply, and a date in an already-past month is rejected on create. | `string` | `"2026-12-01T00:00:00Z"` | no |
 | <a name="input_environment"></a> [environment](#input\_environment) | Deployment environment. Drives resource naming, and is part of the environment name tenants resolve by. | `string` | n/a | yes |
 | <a name="input_location"></a> [location](#input\_location) | Azure region resources are created in. Every tenant workload must be in this same region. | `string` | `"northeurope"` | no |

@@ -132,7 +132,7 @@ Other decisions not to re-litigate:
 
 The log-quota alert goes to `alert_email_address` alone (the Owner role
 receiver was removed in #11); the budget notifies the subscription's Owner role. It has no default and is never committed: CI reads
-`TF_VAR_ALERT_EMAIL_ADDRESS` from the `dev` environment github-repos sets, and
+the `TF_VAR_ALERT_EMAIL_ADDRESS` secret github-repos sets on `dev`, and
 a local plan needs `TF_VAR_alert_email_address` exported.
 
 ## Naming

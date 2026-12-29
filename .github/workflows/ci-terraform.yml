@@ -28,6 +28,7 @@ jobs:
     uses: jay-withers/workflows/.github/workflows/terraform-deploy.yml@d35a9bf19743a722fe716475c3eded689e502e41 # v1.51.2
     with:
       environment: dev
+    secrets: inherit
 
   # The shared workflow's gate doesn't cover this plan job, so this is the
   # required check for it. Skipped counts as success.
